@@ -1,0 +1,6 @@
+{
+  "name": "SEBA Field Manager – Personal Offline Edition",
+  "description": "ব্যক্তিগত অফলাইন-ফার্স্ট মাইক্রোফাইন্যান্স ও সমিতি পরিচালনা মোবাইল ওয়েব অ্যাপ। সম্পূর্ণ লোকাল এনক্রিপ্টেড IndexedDB সংরক্ষণ ও পিন লকসহ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

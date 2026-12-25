@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="navyBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a1d35" />
+      <stop offset="100%" stop-color="#11325a" />
+    </linearGradient>
+    <linearGradient id="tealCard" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f968e" />
+      <stop offset="100%" stop-color="#0b6c6c" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#navyBg)" />
+  <rect x="116" y="108" width="280" height="296" rx="40" fill="url(#tealCard)" stroke="#5eead4" stroke-opacity="0.45" stroke-width="6" />
+  <line x1="176" y1="186" x2="336" y2="186" stroke="#ffffff" stroke-width="24" stroke-linecap="round" />
+  <line x1="176" y1="238" x2="282" y2="238" stroke="#ffffff" stroke-width="24" stroke-linecap="round" />
+  <line x1="176" y1="290" x2="244" y2="290" stroke="#ffffff" stroke-width="24" stroke-linecap="round" />
+  <path d="M254 308 L288 342 L354 268" fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="336" cy="144" r="20" fill="#f5c65c" />
+</svg>
