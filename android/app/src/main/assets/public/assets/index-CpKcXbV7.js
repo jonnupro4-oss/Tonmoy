@@ -13167,7 +13167,7 @@ function escapeXml(value) {
 	return (value === null || value === void 0 ? "" : String(value)).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 }
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-B5Yy8a0s.js").then((m) => () => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-CUogchuF.js").then((m) => () => new m.AppWeb()), []) });
 // node_modules/@capacitor/status-bar/dist/esm/definitions.js
 var Style;
 (function(Style) {

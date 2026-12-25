@@ -20,21 +20,51 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Print runner diagnostics
+        run: |
+          echo "=== Runner Diagnostics ==="
+          uname -a
+          ls -la
+          echo "Branch/Ref: ${GITHUB_REF}"
+          echo "Commit SHA: ${GITHUB_SHA}"
+
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
+      - name: Verify Node and npm versions
+        run: |
+          echo "=== Node / npm Versions ==="
+          node -v
+          npm -v
+
       - name: Install dependencies
         run: |
+          echo "=== Installing npm dependencies ==="
           if [ -f package-lock.json ]; then
-            npm ci
+            echo "Found package-lock.json -> running npm ci"
+            npm ci --no-audit --no-fund
           else
+            echo "No package-lock.json -> running npm install"
             npm install --no-audit --no-fund
           fi
+          echo "=== Key installed package versions ==="
+          node -e '
+            const fs = require("fs");
+            for (const p of ["vite", "esbuild", "typescript", "tsx", "vite-plugin-pwa", "@capacitor/core", "@capacitor/cli", "@capacitor/android", "@capacitor/app", "@capacitor/status-bar"]) {
+              const j = JSON.parse(fs.readFileSync(`node_modules/${p}/package.json`, "utf8"));
+              console.log(`${p}: ${j.version}`);
+            }
+          '
 
       - name: Build web app with Vite
-        run: npm run build
+        run: |
+          echo "=== Running Vite production build ==="
+          npm run build
+          echo "=== Verifying dist/ output ==="
+          ls -lh dist/
+          test -f dist/index.html
 
       - name: Setup Java 21 (Temurin)
         uses: actions/setup-java@v4
@@ -42,30 +72,59 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Verify Java version
+        run: |
+          echo "=== Java Diagnostics ==="
+          echo "JAVA_HOME=${JAVA_HOME}"
+          java -version
+          javac -version
+
       - name: Setup Gradle cache
         uses: gradle/actions/setup-gradle@v4
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK 35 platform & build-tools
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Accept licenses and install Android SDK 35
+        run: |
+          echo "=== Android SDK Diagnostics ==="
+          echo "ANDROID_HOME=${ANDROID_HOME}"
+          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT}"
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          echo "=== Installed SDK packages ==="
+          sdkmanager --list_installed | grep -E "platform-tools|android-35|35\.0\.0" || true
 
       - name: Generate and sync Capacitor Android project
-        run: npm run cap:sync
-
-      - name: Make Gradle wrapper executable
-        run: chmod +x android/gradlew
-
-      - name: Build Debug APK
-        working-directory: android
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
-
-      - name: Rename debug APK
         run: |
+          echo "=== Syncing Capacitor Android project ==="
+          npm run cap:sync
+          echo "=== Verifying Android resource values ==="
+          ls -la android/app/src/main/res/values/
+          grep -rn "name=" android/app/src/main/res/values/
+          test -f android/app/src/main/assets/public/index.html
+          test -f android/app/src/main/assets/capacitor.config.json
+
+      - name: Verify Android Gradle config and build Debug APK
+        working-directory: android
+        run: |
+          echo "=== Gradle Wrapper & Config ==="
+          chmod +x gradlew
+          cat variables.gradle
+          cat gradle/wrapper/gradle-wrapper.properties
+          ./gradlew --version
+          echo "=== Running assembleDebug ==="
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          echo "=== Checking APK output ==="
+          ls -lh app/build/outputs/apk/debug/
+
+      - name: Prepare Debug APK artifact
+        run: |
+          echo "=== Preparing APK artifact ==="
           mkdir -p artifacts
           cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/SEBA-Field-Manager-debug.apk
           ls -lh artifacts/
+          sha256sum artifacts/SEBA-Field-Manager-debug.apk
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
