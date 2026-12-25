@@ -6,3 +6,9 @@ coverage/
 *.log
 .env*
 !.env.example
+.capacitor.config.ts.tmp
+artifacts/
+android/app/build/
+android/.gradle/
+android/build/
+android/local.properties

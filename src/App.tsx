@@ -50,6 +50,7 @@ import {
   saveSettings,
 } from './lib/db';
 import {generateId, generateReceiptNo, toBnDigits, todayISO} from './lib/format';
+import {configureNativeBars, registerAndroidBackButton} from './lib/capacitor';
 import {useOnlineStatus} from './hooks/useOnlineStatus';
 import {usePWAInstall} from './hooks/usePWAInstall';
 import {PinLockScreen} from './components/PinLockScreen';
@@ -98,6 +99,47 @@ export default function App() {
 
   const lastActivityRef = useRef<number>(Date.now());
   const notifiedIdsRef = useRef<Set<string>>(new Set());
+  const backStateRef = useRef<{
+    unlocked: boolean;
+    subSection: SubSection | null;
+    activeTab: AppTab;
+  }>({unlocked: false, subSection: null, activeTab: 'dashboard'});
+
+  useEffect(() => {
+    backStateRef.current = {
+      unlocked: Boolean(cryptoKey),
+      subSection,
+      activeTab,
+    };
+  }, [cryptoKey, subSection, activeTab]);
+
+  // Configure Android status bar and hardware back button on native Capacitor builds
+  useEffect(() => {
+    void configureNativeBars();
+    return registerAndroidBackButton(() => {
+      // 1. If a dialog/modal sheet is open, close it first via Escape handler
+      if (document.querySelector('[role="dialog"]')) {
+        window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}));
+        return true;
+      }
+      const {unlocked, subSection: currSub, activeTab: currTab} = backStateRef.current;
+      // 2. If locked, allow Android to exit app cleanly
+      if (!unlocked) return false;
+      // 3. If inside a sub-section, return to parent tab
+      if (currSub) {
+        setSubSection(null);
+        if (currSub === 'members') setMembersSamityFilter('all');
+        return true;
+      }
+      // 4. If on another bottom tab, return to home dashboard
+      if (currTab !== 'dashboard') {
+        setActiveTab('dashboard');
+        return true;
+      }
+      // 5. On home dashboard, allow default exit
+      return false;
+    });
+  }, []);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
