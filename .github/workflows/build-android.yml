@@ -82,8 +82,6 @@ jobs:
       - name: Setup Gradle cache
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
 
       - name: Accept licenses and install Android SDK 35
         run: |
